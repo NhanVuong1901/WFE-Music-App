@@ -1,264 +1,175 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
+
 import "./App.css";
-import musicAPI from "./MusicData";
+
+import musicAPI from "./data/MusicData";
+
+import useAudioPlayer from "./hooks/useAudioPlayer";
+
+import MusicPlayer from "./components/MusicPlayer";
+
+import Playlist from "./components/Playlist";
 
 function App() {
-  // Lấy bài đầu tiên từ musicAPI làm mặc định
-  const [currentMusicDetails, setCurrentMusicDetails] = useState(musicAPI[0]);
+  const [songs, setSongs] = useState(musicAPI);
 
-  // UseStates Variables
-  const [audioProgress, setAudioProgress] = useState(0);
-  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
-  const [musicIndex, setMusicIndex] = useState(0);
-  const [musicTotalLength, setMusicTotalLength] = useState("05 : 38");
-  const [musicCurrentTime, setMusicCurrentTime] = useState("00 : 00");
-  const [videoIndex, setVideoIndex] = useState(0);
-  const [isMuted, setIsMuted] = useState(false);
+  const [favorites, setFavorites] = useState([]);
+
   const [isPlaylistVisible, setIsPlaylistVisible] = useState(false);
 
-  const currentAudio = useRef();
+  const [isFavoriteVisible, setIsFavoriteVisible] = useState(false);
 
-  const togglePlaylist = () => {
-    setIsPlaylistVisible(!isPlaylistVisible);
+  const {
+    audioRef,
+    currentSong,
+    isPlaying,
+    audioProgress,
+    currentTime,
+    duration,
+    isMuted,
+    volume,
+    playPause,
+    nextSong,
+    prevSong,
+    selectSong,
+    updateProgress,
+    changeProgress,
+    replaySong,
+    toggleMute,
+    changeVolume,
+  } = useAudioPlayer(songs);
+
+  useEffect(() => {
+    const savedFavorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+    setFavorites(savedFavorites);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+  }, [favorites]);
+
+  const toggleFavorite = (songId) => {
+    setFavorites((prev) => {
+      if (prev.includes(songId)) {
+        return prev.filter((id) => id !== songId);
+      }
+
+      return [...prev, songId];
+    });
   };
 
-  const handlePlaylistItemClick = (selectedSong) => {
-    const index = musicAPI.findIndex((song) => song.id === selectedSong.id);
+  const favoriteSongs = songs.filter((song) => favorites.includes(song.id));
 
-    if (index !== -1) {
-      setMusicIndex(index);
-      updateCurrentMusicDetails(index);
-    }
+  const handleUploadSong = (e) => {
+    const file = e.target.files[0];
 
-    setIsPlaylistVisible(false);
-  };
+    if (!file) return;
 
-  const handleMusicProgressBar = (e) => {
-    setAudioProgress(e.target.value);
+    const newSong = {
+      id: crypto.randomUUID(),
+      songName: file.name,
+      songArtist: "Unknown Artist",
+      songSrc: URL.createObjectURL(file),
+      songAvatar: songs[0].songAvatar,
+    };
 
-    currentAudio.current.currentTime =
-      (e.target.value * currentAudio.current.duration) / 100;
-  };
-
-  // Change Avatar Class
-  let avatarClass = ["objectFitCover", "objectFitContain", "none"];
-  const [avatarClassIndex, setAvatarClassIndex] = useState(0);
-
-  const handleAvatar = () => {
-    if (avatarClassIndex >= avatarClass.length - 1) {
-      setAvatarClassIndex(0);
-    } else {
-      setAvatarClassIndex(avatarClassIndex + 1);
-    }
-  };
-
-  // Play Audio Function
-  const handleAudioPlay = () => {
-    if (!currentAudio.current) return;
-
-    if (currentAudio.current.paused) {
-      currentAudio.current.play();
-      setIsAudioPlaying(true);
-    } else {
-      currentAudio.current.pause();
-      setIsAudioPlaying(false);
-    }
-  };
-
-  const handleNextSong = () => {
-    let nextIndex = musicIndex >= musicAPI.length - 1 ? 0 : musicIndex + 1;
-    setMusicIndex(nextIndex);
-    updateCurrentMusicDetails(nextIndex);
-  };
-
-  const handlePrevSong = () => {
-    let prevIndex = musicIndex === 0 ? musicAPI.length - 1 : musicIndex - 1;
-    setMusicIndex(prevIndex);
-    updateCurrentMusicDetails(prevIndex);
-  };
-
-  // Cập nhật bài hát hiện tại
-  const updateCurrentMusicDetails = (number) => {
-    let musicObject = musicAPI[number];
-
-    setCurrentMusicDetails(musicObject);
-
-    setTimeout(() => {
-      currentAudio.current.play();
-      setIsAudioPlaying(true);
-    }, 100);
-  };
-
-  const handleAudioUpdate = () => {
-    let minutes = Math.floor(currentAudio.current.duration / 60);
-    let seconds = Math.floor(currentAudio.current.duration % 60);
-
-    let musicTotalLength0 = `${minutes < 10 ? `0${minutes}` : minutes} : ${
-      seconds < 10 ? `0${seconds}` : seconds
-    }`;
-
-    setMusicTotalLength(musicTotalLength0);
-
-    let currentMin = Math.floor(currentAudio.current.currentTime / 60);
-    let currentSec = Math.floor(currentAudio.current.currentTime % 60);
-
-    let musicCurrentT = `${currentMin < 10 ? `0${currentMin}` : currentMin} : ${
-      currentSec < 10 ? `0${currentSec}` : currentSec
-    }`;
-
-    setMusicCurrentTime(musicCurrentT);
-
-    const progress = parseInt(
-      (currentAudio.current.currentTime / currentAudio.current.duration) * 100
-    );
-
-    setAudioProgress(isNaN(progress) ? 0 : progress);
+    setSongs((prev) => [...prev, newSong]);
   };
 
   const vidArray = [
     "./assets/Videos/video1.mp4",
     "./assets/Videos/video2.mp4",
     "./assets/Videos/video3.mp4",
-    "./assets/Videos/video4.mp4",
-    "./assets/Videos/video5.mp4",
-    "./assets/Videos/video6.mp4",
   ];
 
-  const handleChangeBackground = () => {
-    if (videoIndex >= vidArray.length - 1) {
-      setVideoIndex(0);
-    } else {
-      setVideoIndex(videoIndex + 1);
-    }
-  };
-
-  // Fix mute
-  const handleMute = () => {
-    const newMuteState = !isMuted;
-    setIsMuted(newMuteState);
-    currentAudio.current.muted = newMuteState;
-  };
-
-  const handleReplay = () => {
-    if (currentAudio.current) {
-      currentAudio.current.currentTime = 0;
-      currentAudio.current.play();
-      setIsAudioPlaying(true);
-    }
-  };
-
   return (
-    <>
-      <div className="container">
-        {/* Audio dùng songSrc động */}
-        <audio
-          src={currentMusicDetails.songSrc}
-          ref={currentAudio}
-          onEnded={handleNextSong}
-          onTimeUpdate={handleAudioUpdate}></audio>
+    <div className="container">
+      <audio
+        src={currentSong.songSrc}
+        ref={audioRef}
+        onEnded={nextSong}
+        onTimeUpdate={updateProgress}
+      />
 
-        <video
-          src={vidArray[videoIndex]}
-          loop
-          muted
-          autoPlay
-          className="backgroundVideo"></video>
+      <video
+        src={vidArray[0]}
+        loop
+        muted
+        autoPlay
+        className="backgroundVideo"
+      />
 
-        <div className="blackScreen"></div>
+      <div className="blackScreen"></div>
 
-        <div className="music-Container">
-          <div className="musicInfo">
-            <p className="musicPlayer">Music Player</p>
+      <MusicPlayer
+        currentSong={currentSong}
+        isPlaying={isPlaying}
+        currentTime={currentTime}
+        duration={duration}
+        audioProgress={audioProgress}
+        changeProgress={changeProgress}
+        playPause={playPause}
+        nextSong={nextSong}
+        prevSong={prevSong}
+        replaySong={replaySong}
+        isMuted={isMuted}
+        toggleMute={toggleMute}
+        favorites={favorites}
+        toggleFavorite={toggleFavorite}
+        volume={volume}
+        changeVolume={changeVolume}
+      />
 
-            <p className="music-Head-Name">{currentMusicDetails.songName}</p>
+      {isPlaylistVisible && (
+        <Playlist
+          songs={songs}
+          onSelectSong={selectSong}
+          favorites={favorites}
+          toggleFavorite={toggleFavorite}
+        />
+      )}
 
-            <p className="music-Artist-Name">
-              {currentMusicDetails.songArtist}
-            </p>
+      {favoriteSongs.length > 0 && isFavoriteVisible && (
+        <Playlist
+          title="Favorites"
+          songs={favoriteSongs}
+          onSelectSong={selectSong}
+          favorites={favorites}
+          toggleFavorite={toggleFavorite}
+        />
+      )}
 
-            {/* Avatar hiện đúng */}
-            <img
-              src={currentMusicDetails.songAvatar}
-              className={`${avatarClass[avatarClassIndex]} ${
-                isAudioPlaying ? "playing" : ""
-              }`}
-              onClick={handleAvatar}
-              alt="song Avatar"
-              id="songAvatar"
-            />
-          </div>
-
-          <div className="musicTimerDiv">
-            <p className="musicCurrentTime">{musicCurrentTime}</p>
-            <p className="musicTotalLenght">{musicTotalLength}</p>
-          </div>
-
-          <input
-            type="range"
-            name="musicProgressBar"
-            className="musicProgressBar"
-            value={audioProgress}
-            onChange={handleMusicProgressBar}
-          />
-
-          <div className="musicControlers">
-            <i
-              className="fa-solid fa-redo musicControler"
-              onClick={handleReplay}></i>
-
-            <i
-              className="fa-solid fa-backward musicControler"
-              onClick={handlePrevSong}></i>
-
-            <i
-              className={`fa-solid ${
-                isAudioPlaying ? "fa-pause-circle" : "fa-circle-play"
-              } playBtn`}
-              onClick={handleAudioPlay}></i>
-
-            <i
-              className="fa-solid fa-forward musicControler"
-              onClick={handleNextSong}></i>
-
-            <i
-              className={`fa-solid ${
-                isMuted ? "fa-volume-mute" : "fa-volume-up"
-              } volumeBtn`}
-              onClick={handleMute}></i>
-          </div>
+      {favoriteSongs.length > 0 && (
+        <div
+          className="favoritePlaylistBtn"
+          onClick={() => {
+            setIsFavoriteVisible(!isFavoriteVisible);
+            setIsPlaylistVisible(false);
+          }}>
+          Favorites
         </div>
+      )}
 
-        {/* <div className="changeBackBtn" onClick={handleChangeBackground}>
-          Change Background
-        </div> */}
-
-        {isPlaylistVisible && (
-          <div className="playlist">
-            <h1>Playlist</h1>
-
-            <div className="song-list">
-              {musicAPI.map((song) => (
-                <div
-                  key={song.id}
-                  className="song-item"
-                  onClick={() => handlePlaylistItemClick(song)}>
-                  <img src={song.songAvatar} alt={song.songName} />
-
-                  <div>
-                    <p className="songName">{song.songName}</p>
-                    <p className="songArtist">{song.songArtist}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="playlistBtn" onClick={togglePlaylist}>
-          Playlist
-        </div>
+      <div
+        className="playlistBtn"
+        onClick={() => {
+          setIsPlaylistVisible(!isPlaylistVisible);
+          setIsFavoriteVisible(false);
+        }}>
+        Playlist
       </div>
-    </>
+
+      <label className="uploadBtn">
+        Upload Music
+        <input
+          type="file"
+          accept="audio/*"
+          hidden
+          onChange={handleUploadSong}
+        />
+      </label>
+    </div>
   );
 }
 
