@@ -1,7 +1,9 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import Controls from "./Controls";
 import "../App.css";
 
 function MusicPlayer({
+  audioRef,
   currentSong,
   isPlaying,
   currentTime,
@@ -19,35 +21,78 @@ function MusicPlayer({
   volume,
   changeVolume,
 }) {
-  // Tính % để fill màu tím đến đúng vị trí thumb
-  const filled = isNaN(audioProgress)
-    ? 0
-    : Math.min(Math.max(audioProgress, 0), 100);
+  const [showLyrics, setShowLyrics] = useState(false);
+
+  const lyricsRef = useRef([]);
+
+  // =========================
+  // PROGRESS STYLE
+  // =========================
+
+  const filled = useMemo(() => {
+    return isNaN(audioProgress) ? 0 : Math.min(Math.max(audioProgress, 0), 100);
+  }, [audioProgress]);
 
   const progressStyle = {
     background: `linear-gradient(
       to right,
       #9928ee 0%,
       #9928ee ${filled}%,
-      rgba(255,255,255,0.20) ${filled}%,
-      rgba(255,255,255,0.20) 100%
+      rgba(255,255,255,0.15) ${filled}%,
+      rgba(255,255,255,0.15) 100%
     )`,
   };
+
+  // =========================
+  // VOLUME STYLE
+  // =========================
 
   const volumeFilled = volume * 100;
 
   const volumeStyle = {
     background: `linear-gradient(
-    to right,
-    #9928ee 0%,
-    #9928ee ${volumeFilled}%,
-    rgba(255,255,255,0.20) ${volumeFilled}%,
-    rgba(255,255,255,0.20) 100%
-  )`,
+      to right,
+      #9928ee 0%,
+      #9928ee ${volumeFilled}%,
+      rgba(255,255,255,0.15) ${volumeFilled}%,
+      rgba(255,255,255,0.15) 100%
+    )`,
   };
+
+  // =========================
+  // CURRENT LYRIC
+  // =========================
+
+  const currentLyricIndex = useMemo(() => {
+    if (!currentSong?.lyrics?.length) return -1;
+
+    const currentSec = audioRef?.current?.currentTime || 0;
+
+    const index = currentSong.lyrics.findIndex((line, i) => {
+      const nextLine = currentSong.lyrics[i + 1];
+
+      return (
+        currentSec >= line.time && (!nextLine || currentSec < nextLine.time)
+      );
+    });
+
+    return index;
+  }, [audioProgress, currentSong, audioRef]);
+
+  // =========================
+  // AUTO SCROLL
+  // =========================
+
+  useEffect(() => {
+    lyricsRef.current = [];
+  }, [currentSong]);
+
+  const isFavorite = favorites.includes(currentSong.id);
 
   return (
     <div className="music-Container">
+      {/* INFO */}
+
       <div className="musicInfo">
         <p className="musicPlayer">Music Player</p>
 
@@ -57,29 +102,29 @@ function MusicPlayer({
 
         <div className="favoriteWrapper">
           <i
-            className={`fa-heart ${
-              favorites.includes(currentSong.id) ? "fa-solid" : "fa-regular"
-            }`}
+            className={`fa-heart ${isFavorite ? "fa-solid" : "fa-regular"}`}
             onClick={() => toggleFavorite(currentSong.id)}></i>
         </div>
 
-        {/* THÊM avatarWrapper */}
         <div className="avatarWrapper">
           <img
             src={currentSong.songAvatar}
-            className={isPlaying ? "playing" : ""}
             alt="song avatar"
             id="songAvatar"
+            className={isPlaying ? "playing" : ""}
           />
         </div>
       </div>
+
+      {/* TIMER */}
 
       <div className="musicTimerDiv">
         <p>{currentTime}</p>
         <p>{duration}</p>
       </div>
 
-      {/* Progress bar với style động theo audioProgress */}
+      {/* PROGRESS */}
+
       <input
         type="range"
         className="musicProgressBar"
@@ -87,6 +132,8 @@ function MusicPlayer({
         onChange={changeProgress}
         style={progressStyle}
       />
+
+      {/* CONTROLS */}
 
       <Controls
         isPlaying={isPlaying}
@@ -97,6 +144,56 @@ function MusicPlayer({
         isMuted={isMuted}
         toggleMute={toggleMute}
       />
+
+      {/* LYRIC BUTTON */}
+
+      {currentSong.lyrics && (
+        <div className="lyricsToggleWrapper">
+          <button
+            className={`lyricsBtn ${showLyrics ? "activeLyricsBtn" : ""}`}
+            onClick={() => setShowLyrics(!showLyrics)}>
+            <i className="fa-solid fa-microphone-lines"></i>
+          </button>
+        </div>
+      )}
+
+      {/* LYRICS */}
+
+      {currentSong.lyrics && (
+        <div
+          className={`lyricsSidePanel ${showLyrics ? "showLyricsPanel" : ""}`}>
+          <div className="lyricsPanelHeader">
+            <i className="fa-solid fa-microphone-lines"></i>
+            <span>Lyrics</span>
+          </div>
+
+          <div className="lyricsContainer modernLyrics">
+            {currentSong.lyrics
+              .slice(Math.max(currentLyricIndex - 2, 0), currentLyricIndex + 3)
+              .map((line, index) => {
+                const realIndex = Math.max(currentLyricIndex - 2, 0) + index;
+
+                const distance = Math.abs(realIndex - currentLyricIndex);
+
+                return (
+                  <p
+                    key={realIndex}
+                    className={`
+                lyricLine
+                ${distance === 0 ? "activeLyric" : ""}
+                ${distance === 1 ? "nearLyric" : ""}
+                ${distance === 2 ? "farLyric" : ""}
+              `}>
+                    {line.text}
+                  </p>
+                );
+              })}
+          </div>
+        </div>
+      )}
+
+      {/* VOLUME */}
+
       <div className="volumeContainer">
         <i
           className={`fa-solid ${

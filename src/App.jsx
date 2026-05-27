@@ -103,6 +103,7 @@ function App() {
       <div className="blackScreen"></div>
 
       <MusicPlayer
+        audioRef={audioRef}
         currentSong={currentSong}
         isPlaying={isPlaying}
         currentTime={currentTime}

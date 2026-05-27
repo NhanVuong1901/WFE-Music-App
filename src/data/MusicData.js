@@ -27,6 +27,92 @@ const musicAPI = [
     songArtist: "VOI BẢN ĐÔN",
     songSrc: song1,
     songAvatar: image1,
+
+    lyrics: [
+      { time: 0, text: "Ai tìm ai trên phố vắng" },
+      { time: 4, text: "Ngược lối cơn mưa chiều giăng giăng" },
+      { time: 8, text: "Ai tìm ai dưới trăng" },
+      { time: 12, text: "Nghiêng bóng ngõ dài vằng vặc" },
+
+      { time: 16, text: "Ai đặt tên cho ký ức" },
+      { time: 20, text: "Là nỗi đau của ngày hôm qua" },
+      { time: 24, text: "Ai đặt tên chúng ta là người lạ" },
+
+      { time: 30, text: "Có phải đêm qua thức trắng" },
+      { time: 34, text: "Để gấp con tim làm hai ngăn" },
+      { time: 38, text: "Ngăn phải ôm nỗi đau" },
+      { time: 42, text: "Còn ngăn trái chứa hạt nhiệm màu" },
+      { time: 47, text: "Kịp sáng mang đến làm quà cô dâu" },
+      { time: 52, text: "Sợ mai kia sương phai hoa úa áo nhàu" },
+      { time: 58, text: "Anh đợi em, anh chọn ngăn nỗi đau" },
+
+      { time: 64, text: "Ngày hôm ấy em đi trong mưa" },
+      { time: 69, text: "Thế nhưng lại quên tim không khóa cửa" },
+      { time: 74, text: "Để cho mưa lân la hỏi thăm" },
+      { time: 79, text: "Lẻn vào trộm đi khế ước trăm năm" },
+
+      { time: 85, text: "Ngày em đi theo cơn mưa ngâu" },
+      { time: 90, text: "Bầy chim lạc cánh khóc hoảng tìm nhau" },
+      { time: 95, text: "Ai đong ai đếm hết bao giọt sầu" },
+
+      { time: 101, text: "Hỏi mùa thu đang ru miên man" },
+      { time: 106, text: "Mỗi năm mùa rơi bao chiếc lá vàng" },
+      { time: 111, text: "Liệu có biết ở nơi nào không" },
+      { time: 116, text: "Có lá nào trông như lá diêu bông" },
+
+      { time: 122, text: "Hỡi diêu bông ơi hỡi diêu bông" },
+      { time: 127, text: "Bình minh chưa hé tôi phải tìm xong" },
+      { time: 133, text: "Vì mai người ta đã đi lấy chồng" },
+
+      // Repeat đoạn 2
+
+      { time: 140, text: "Có phải đêm qua thức trắng" },
+      { time: 144, text: "Để gấp con tim làm hai ngăn" },
+      { time: 148, text: "Ngăn phải ôm nỗi đau" },
+      { time: 152, text: "Còn ngăn trái chứa hạt nhiệm màu" },
+      { time: 157, text: "Kịp sáng mang đến làm quà cô dâu" },
+      { time: 162, text: "Sợ mai kia sương phai hoa úa áo nhàu" },
+      { time: 168, text: "Anh đợi em, anh chọn ngăn nỗi đau" },
+
+      { time: 174, text: "Ngày hôm ấy em đi trong mưa" },
+      { time: 179, text: "Thế nhưng lại quên tim không khóa cửa" },
+      { time: 184, text: "Để cho mưa lân la hỏi thăm" },
+      { time: 189, text: "Lẻn vào trộm đi khế ước trăm năm" },
+
+      { time: 195, text: "Ngày em đi theo cơn mưa ngâu" },
+      { time: 200, text: "Bầy chim lạc cánh khóc hoảng tìm nhau" },
+      { time: 205, text: "Ai đong ai đếm hết bao giọt sầu" },
+
+      { time: 211, text: "Hỏi mùa thu đang ru miên man" },
+      { time: 216, text: "Mỗi năm mùa rơi bao chiếc lá vàng" },
+      { time: 221, text: "Liệu có biết ở nơi nào không" },
+      { time: 226, text: "Có lá nào trông như lá diêu bông" },
+
+      { time: 232, text: "Hỡi diêu bông ơi hỡi diêu bông" },
+      { time: 237, text: "Bình minh chưa hé tôi phải tìm xong" },
+      { time: 243, text: "Vì mai người ta đã đi lấy chồng" },
+
+      // Outro
+
+      { time: 250, text: "Ngày hôm ấy em đi trong mưa" },
+      { time: 255, text: "Thế nhưng lại quên tim không khóa cửa" },
+      { time: 260, text: "Để cho mưa lân la hỏi thăm" },
+      { time: 265, text: "Lẻn vào trộm đi khế ước trăm năm" },
+
+      { time: 271, text: "Ngày em đi theo cơn mưa ngâu" },
+      { time: 276, text: "Bầy chim lạc cánh khóc hoảng tìm nhau" },
+      { time: 281, text: "Ai đong ai đếm hết bao giọt sầu" },
+
+      { time: 287, text: "Hỏi mùa thu đang ru miên man" },
+      { time: 292, text: "Mỗi năm mùa rơi bao chiếc lá vàng" },
+      { time: 297, text: "Liệu có biết ở nơi nào không" },
+      { time: 302, text: "Có lá nào trông như lá diêu bông" },
+
+      { time: 308, text: "Hỡi diêu bông ơi hỡi diêu bông" },
+      { time: 313, text: "Bình minh chưa hé tôi phải tìm xong" },
+      { time: 319, text: "Vì mai người ta đã đi lấy chồng" },
+      { time: 326, text: "Vì mai người ta đã đi lấy chồng" },
+    ],
   },
   {
     id: 2,

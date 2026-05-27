@@ -920,3 +920,278 @@ body {
 
   box-shadow: 0 0 14px rgba(210, 80, 255, 0.8), 0 0 5px rgba(255, 255, 255, 0.8);
 }
+
+/* =========================
+   LYRIC BUTTON
+========================= */
+
+.lyricsToggleWrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.lyricsBtn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: white;
+  font-size: 18px;
+
+  cursor: pointer;
+
+  transition: 0.3s ease;
+
+  backdrop-filter: blur(10px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lyricsBtn:hover {
+  transform: scale(1.08);
+
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.activeLyricsBtn {
+  background: linear-gradient(135deg, #c850ff, #7a00ff);
+
+  box-shadow: 0 0 20px rgba(153, 40, 238, 0.6);
+}
+
+/* =========================
+   WRAPPER
+========================= */
+
+.lyricsWrapper {
+  width: 100%;
+
+  display: flex;
+  justify-content: center;
+
+  margin-top: 20px;
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.modernLyrics {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 420px;
+
+  height: 220px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  overflow: hidden;
+
+  border-radius: 28px;
+
+  background: rgba(255, 255, 255, 0.05);
+
+  backdrop-filter: blur(20px);
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  padding: 20px;
+
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35),
+    inset 0 0 20px rgba(255, 255, 255, 0.03);
+
+  position: relative;
+}
+
+/* =========================
+   BASE LYRIC
+========================= */
+
+.lyricLine {
+  transition: all 0.45s ease;
+
+  text-align: center;
+
+  margin: 10px 0;
+
+  font-weight: 600;
+
+  line-height: 1.6;
+
+  color: rgba(255, 255, 255, 0.25);
+
+  transform: scale(0.8);
+
+  opacity: 0.2;
+
+  filter: blur(1.5px);
+
+  user-select: none;
+}
+
+/* =========================
+   FAR LYRIC
+========================= */
+
+.farLyric {
+  font-size: 14px;
+
+  opacity: 0.15;
+
+  transform: scale(0.8);
+
+  filter: blur(2px);
+}
+
+/* =========================
+   NEAR LYRIC
+========================= */
+
+.nearLyric {
+  font-size: 18px;
+
+  opacity: 0.5;
+
+  transform: scale(0.92);
+
+  color: rgba(255, 255, 255, 0.6);
+
+  filter: blur(0.5px);
+}
+
+/* =========================
+   ACTIVE LYRIC
+========================= */
+
+.activeLyric {
+  font-size: 28px;
+
+  color: white;
+
+  opacity: 1;
+
+  transform: scale(1);
+
+  filter: blur(0);
+
+  text-shadow: 0 0 12px rgba(200, 80, 255, 0.9),
+    0 0 25px rgba(153, 40, 238, 0.7);
+
+  animation: lyricPop 0.35s ease;
+}
+
+/* =========================
+   ANIMATION
+========================= */
+
+@keyframes lyricPop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* =========================
+   RIGHT LYRIC PANEL
+========================= */
+
+.lyricsSidePanel {
+  position: absolute;
+
+  top: 50%;
+  left: calc(100% + 24px);
+
+  transform: translateY(-50%) translateX(-40px);
+
+  width: 360px;
+  height: 520px;
+
+  padding: 24px;
+
+  border-radius: 32px;
+
+  background: rgba(30, 0, 60, 0.45);
+
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+
+  border: 1px solid rgba(180, 90, 255, 0.18);
+
+  box-shadow: 0 0 40px rgba(140, 0, 255, 0.18), 0 20px 60px rgba(0, 0, 0, 0.45);
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: opacity 0.45s ease, transform 0.45s ease;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+}
+
+/* SHOW */
+
+.showLyricsPanel {
+  opacity: 1;
+
+  pointer-events: auto;
+
+  transform: translateY(-50%) translateX(0);
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.lyricsPanelHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 26px;
+
+  font-size: 18px;
+  letter-spacing: 1px;
+
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.lyricsPanelHeader i {
+  color: #d84cff;
+
+  font-size: 20px;
+
+  filter: drop-shadow(0 0 8px rgba(216, 76, 255, 0.55));
+}
+
+/* =========================
+   MODERN LYRIC CONTAINER
+========================= */
+
+.modernLyrics {
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  overflow: hidden;
+
+  position: relative;
+}
